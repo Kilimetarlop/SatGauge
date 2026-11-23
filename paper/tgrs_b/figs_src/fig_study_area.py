@@ -148,7 +148,7 @@ def main():
     b = np.load(os.path.join(HFM, "data", "runoff_hanjiang", "basins_hydrosheds.npz"))
 
     # ---------------------------------------------------------------- a: climate of China, grids, basins, gauges
-    ax = fig.add_axes([fx(1.0), fy(12.0), fx(100.0), fy(74.0)], projection=ALB)
+    ax = fig.add_axes([fx(9.4), fy(12.0), fx(92.0), fy(74.0)], projection=ALB)
     ax.set_extent([73.0, 135.5, 16.0, 54.2], crs=PC)
     ax.set_anchor("NW")
     ax.apply_aspect()
@@ -182,7 +182,7 @@ def main():
                     zorder=8)
     for la_, lo_ in GAUGES.values():
         ax.plot(lo_, la_, marker="^", ms=3.4, mfc=N.INK, mec="white", mew=0.45, transform=PC, zorder=10)
-    N.scale_bar(ax, 1000, 0.04, 0.215, segments=2)
+    N.scale_bar(ax, 1000, 0.04, 0.235, segments=1)
     cax = fig.add_axes([bb.x0 + fx(3.5), bb.y0 + fy(4.2), fx(33.0), fy(1.6)])   # the isohyet classes
     from matplotlib.colors import BoundaryNorm
     bounds = [0] + S.P_EDGES + [2700]
@@ -204,11 +204,11 @@ def main():
     ins.add_geometries([china], PC, facecolor="none", edgecolor="#2E2E2E", linewidth=0.45, zorder=2)
     ins.add_geometries(dashes, PC, facecolor="none", edgecolor="#2E2E2E", linewidth=0.8, zorder=3)
     ins.spines["geo"].set_linewidth(0.6)
-    ins.text(0.5, 0.03, "South China Sea", transform=ins.transAxes, ha="center", va="bottom", fontsize=N.SMALL - 0.6,
-             path_effects=N.halo(1.2), zorder=5)
+    ins.text(0.5, 0.03, "South\nChina Sea", transform=ins.transAxes, ha="center", va="bottom", fontsize=N.SMALL,
+             path_effects=N.halo(1.2), zorder=5, linespacing=0.95)
 
     # ---------------------------------------------------------------- b: climate space
-    bx0, bw, bh = bb.x1 + fx(13.0), fx(64.0), fy(47.0)
+    bx0, bw, bh = bb.x1 + fx(10.6), 1.0 - fx(0.5) - (bb.x1 + fx(10.6)), fy(40.0)
     axb = fig.add_axes([bx0, bb.y1 - bh, bw, bh])
     p, t = z["p_ann"], z["t_ann"]
     edges = [55] + S.P_EDGES + [2700]
@@ -243,16 +243,16 @@ def main():
     axb.set_ylabel("Mean temperature (°C)", labelpad=1.5)
 
     # key under panel b: one grid of glyphs
-    hs = [mpatches.Patch(fc="none", ec=N.INK, lw=0.75, label="Grid, 12 × 24 cells of 0.25°"),
-          mpatches.Patch(fc="none", ec=BASIN_EDGE, lw=0.5, label="River basin of a grid"),
-          mpatches.Patch(fc="none", ec=BASIN_EDGE, lw=0.5, ls=(0, (2.0, 1.0)), label="Danjiangkou basin, 144 cells"),
+    hs = [mpatches.Patch(fc="none", ec=N.INK, lw=0.75, label="Grid (12 × 24 cells)"),
+          mpatches.Patch(fc="none", ec=BASIN_EDGE, lw=0.5, label="River basin"),
+          mpatches.Patch(fc="none", ec=BASIN_EDGE, lw=0.5, ls=(0, (2.0, 1.0)), label="Danjiangkou basin"),
           plt.Line2D([], [], marker="^", ms=3.6, mfc=N.INK, mec="white", mew=0.5, ls="", label="River gauge"),
-          mpatches.Patch(fc=NODATA, ec="none", label="No gauge-analysis cell"),
+          mpatches.Patch(fc=NODATA, ec="none", label="No gauge analysis"),
           plt.Line2D([], [], color="#2E2E2E", lw=0.65, label="National boundary"),
-          plt.Line2D([], [], color=N.INK, lw=0.75, label="Grid cells, 1 SD ellipse"),
+          plt.Line2D([], [], color=N.INK, lw=0.75, label="Grid, 1-SD ellipse"),
           plt.Line2D([], [], ls="", marker="o", ms=1.6, mfc="#4D4D4D", mec="none", alpha=0.6, label="Cell of China")]
-    lg = fig.legend(handles=hs, loc="upper left", bbox_to_anchor=(bx0 - fx(10.5), bb.y1 - bh - fy(8.5)), ncol=2,
-                    frameon=False, fontsize=N.SMALL, handlelength=1.4, columnspacing=1.2, labelspacing=0.45)
+    lg = fig.legend(handles=hs, loc="upper left", bbox_to_anchor=(bx0 - fx(10.0), bb.y1 - bh - fy(8.2)), ncol=2,
+                    frameon=False, fontsize=N.SMALL, handlelength=1.4, columnspacing=1.0, labelspacing=0.3, borderpad=0.1)
     S.subcap_row(fig, [([ax], "a", "Mean annual precipitation, grids, and gauges"),
                        ([axb, lg], "b", "Climates of the grids")])
     S.save(fig, "fig_study_area")

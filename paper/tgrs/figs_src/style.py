@@ -74,7 +74,11 @@ _LETTER = re.compile(r"^\(([a-z])\)\s*(.*)$", re.S)
 # Subfigure captions (author review 2026-11-21: "子图名称也是新罗马字体，并且放在子图的正下方"): "(a) Title" in Times New
 # Roman at the size of the IEEE figure caption, centred directly below each subfigure; the captions of one row share
 # a baseline. Every other text of the figure is Times New Roman as well (2026-11-23).
-SUBCAP_FAMILY, SUBCAP_SIZE, SUBCAP_GAP_MM = "Times New Roman", 8.0, 1.0
+SUBCAP_FAMILY, SUBCAP_SIZE, SUBCAP_GAP_MM = "Times New Roman", 8.1, 1.0
+# House rule H-22 (author review 2026-11-23: "图内的文本大小起码要和图注文本大小一致"): no text prints below the IEEE
+# caption (7.97 pt). The PDFs are scaled by about 0.994 to the text width, so 8.1 pt is the drawing floor; a string with
+# a sub- or superscript takes 8.7 pt, so that its script (70 percent) reaches the 6-pt script size of the caption.
+MIN_TEXT, MIN_SCRIPT_TEXT = 8.1, 8.7
 _ORIG = {}
 
 
@@ -203,6 +207,24 @@ TIMES = {"font.family": "serif", "font.serif": ["Times New Roman", "Times", "STI
          "mathtext.fontset": "stix", "mathtext.default": "it"}     # STIX: the Times-compatible math font
 
 
+def raise_text(fig):
+    """Lift every text of the figure to the floor of house rule H-22, whatever size the script asked for. Tick labels
+    are made at draw time from the size stored on their axis, so that size is raised first."""
+    import matplotlib.text as mtext
+    for a in fig.axes:
+        for name, axis in (("x", a.xaxis), ("y", a.yaxis)):
+            for which, kw in (("major", axis._major_tick_kw), ("minor", axis._minor_tick_kw)):
+                ls = kw.get("labelsize")
+                if isinstance(ls, (int, float)) and ls < MIN_TEXT:
+                    a.tick_params(axis=name, which=which, labelsize=MIN_TEXT)
+    for t in fig.findobj(mtext.Text):
+        s = t.get_text()
+        if s.strip():
+            low = MIN_SCRIPT_TEXT if "$" in s and re.search(r"[_^]", s) else MIN_TEXT
+            if t.get_fontsize() < low:
+                t.set_fontsize(low)
+
+
 def setup():
     """Nature layout and sizes, with every text of a figure in Times New Roman (author review 2026-11-23:
     "图片内的英文也使用新罗马字体"; it replaces the Arial of the Nature guide for both papers)."""
@@ -214,7 +236,9 @@ def setup():
         orig_save = N.save
 
         def save_with_subcaps(fig, path_without_ext, png_dpi=600):
+            raise_text(fig)
             _place_subcaps(fig)
+            raise_text(fig)                                       # captions with a script, placed just now
             return orig_save(fig, path_without_ext, png_dpi)
 
         N.save = save_with_subcaps

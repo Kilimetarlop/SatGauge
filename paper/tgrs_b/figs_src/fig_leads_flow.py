@@ -1,6 +1,7 @@
 """Paper B: how far ahead and where real-time gauges matter, and what the satellites add beyond two weeks and to
 streamflow (validation; author review 2026-11-23: "目前B的结果展示不够丰富，需要你进一步完善结果展示"). Paper B's grammar:
 tile matrices with printed values, B's colours, dots for what a start bootstrap alone calls significant (as in Fig. 4).
+Redrawn at caption-size text in two rows (author review 2026-11-23, house rule H-22).
 (a) MSE increase of the forecast without satellites over the full network, by lead group and gauge network, median of
     the eight grids (R15 G1, EB3); bold head: no gauges, day 1 -> days 8-15.
 (b) The no-gauge loss of first-day temperature and of wind over days 1-15 against the relief of each grid: the mean
@@ -33,16 +34,16 @@ SAT = os.path.join(S.ROOT, "exp_record", "sat")
 AUD = os.path.join(HERE, "..", "figs_data", "interp")
 ETOPO = os.path.join(S.DATA_A, "basemap_etopo", "etopo1_asia_2min.nc")
 GRIDS = S.GRIDS
-SHORT = dict(S.NAMES, djk="Danjiangkou basin")
+SHORT = dict(S.NAMES, djk="Danjiangkou")
 LEVELS = [("G1s2", "1/4", "G1s2_{}.json", "r15/g1s2_nosat.npz"), ("G1s4", "1/16", "G1s4_{}.json", "r15/g1s4_nosat.npz"),
           ("G1s8", "1/64", "G1s8_{}.json", "r15/g1s8_nosat.npz"), ("G2", "None", "EB3_{}.json", "r15/g2_nosat.npz")]
 LEADS, LLAB = ["d1", "d2-3", "d4-7", "d8-15"], ["1", "2–3", "4–7", "8–15"]
 VARS = [("Precip.", 0, "precip"), ("Temp.", 1, "temp"), ("Wind", 2, "wind")]
-TERMS = [("sm", "Moisture"), ("olr", "OLR"), ("both", "Both")]
+TERMS = [("sm", "SM"), ("olr", "OLR"), ("both", "Both")]
 WINDOWS = [("d16-30", "16–30"), ("d31-64", "31–64")]
 GAUGES = [("baihe", "Baihe"), ("wangjiaba", "Wangjiaba"), ("bantai", "Bantai"), ("lutaizi", "Lutaizi")]
-RUNS = [("full1", "satellites"), ("sm1", "moisture only"), ("baserep", "new seeds")]
-WMM, HMM = S.COL2 / S.MM, 101.0
+RUNS = [("full1", "Satellites"), ("sm1", "Moisture only"), ("baserep", "New seeds")]
+WMM, HMM = S.COL2 / S.MM, 99.4
 INK, FS = N.INK, N.SMALL
 
 
@@ -112,7 +113,7 @@ def tiles(fig, x, top, M, cmap, norm, tw, th, fmt=None, dots=None):
                 ax.text(j - (0.1 if dots is not None else 0.0), i, fmt(M[i, j]), ha="center", va="center", fontsize=FS,
                         color=col)
             if dots is not None and dots[i, j]:
-                ax.plot(j + (0.38 if fmt is not None else 0.0), i, "o", ms=1.5, mfc=col, mec=col, mew=0, zorder=6)
+                ax.plot(j + (0.38 if fmt is not None else 0.0), i, "o", ms=1.9, mfc=col, mec=col, mew=0, zorder=6)
     ax.set_xticks([])
     ax.set_yticks([])
     for sp in ax.spines.values():
@@ -122,13 +123,14 @@ def tiles(fig, x, top, M, cmap, norm, tw, th, fmt=None, dots=None):
     return ax
 
 
-def cbar(fig, x, top, w, cmap, norm, ticks, labels, title):
-    cax = axmm(fig, x, top, w, 1.3)
-    cb = fig.colorbar(plt.cm.ScalarMappable(cmap=cmap, norm=norm), cax=cax, orientation="horizontal", ticks=ticks)
-    cb.ax.set_xticklabels(labels)
+def cbar(fig, x, top, w, cmap, norm, ticks, labels, title, vertical=False, h=None):
+    cax = axmm(fig, x, top, 1.6 if vertical else w, h if vertical else 1.3)
+    cb = fig.colorbar(plt.cm.ScalarMappable(cmap=cmap, norm=norm), cax=cax,
+                      orientation="vertical" if vertical else "horizontal", ticks=ticks)
+    (cb.ax.set_yticklabels if vertical else cb.ax.set_xticklabels)(labels)
     cb.ax.tick_params(labelsize=FS, length=1.5, pad=1)
     cb.outline.set_linewidth(0.4)
-    cb.set_label(title, fontsize=FS, labelpad=1.0)
+    cb.set_label(title, fontsize=FS, labelpad=2.6 if vertical else 1.0)
 
 
 def main():
@@ -141,97 +143,61 @@ def main():
     txt = lambda x, y, s, **k: cap.text(x, y, s, fontsize=k.pop("fontsize", FS), color=INK, **k)  # noqa: E731
 
     # ---------------------------------------------------------------- (a) gauge loss by lead, median of the grids
-    tw, th, top_a, x0 = 4.9, 3.8, 9.4, 16.0
+    tw, th, top_a, x0 = 4.6, 3.6, 8.4, 15.0
     seq, snorm = S.GAUGE_SEQ, Normalize(0, 40)
     for r, (_, lab, _, _) in enumerate(LEVELS):
         txt(x0 - 0.9, top_a + (r + 0.5) * th, lab, ha="right", va="center")
-    txt(x0 - 0.9, top_a - 0.9, "None, 1 → 8–15", ha="right", va="bottom")
+    txt(x0 - 0.9, top_a - 0.9, "No gauges:", ha="right", va="bottom")
     for b, (head, v, _) in enumerate(VARS):
         M = np.array([[np.median([increase(g, lv, grp, v) for g in GRIDS]) for grp in LEADS] for lv, _, _, _ in LEVELS])
         xb = x0 + b * (4 * tw + 2.4)
-        tiles(fig, xb, top_a, M, seq, snorm, tw, th, fmt=lambda z: f"{z:.0f}" if abs(z) >= 0.5 else "0")
-        txt(xb + 2 * tw, top_a - 4.3, head, ha="center", va="bottom")
+        tiles(fig, xb, top_a, M, seq, snorm, tw, th, fmt=lambda z: (f"{z:.0f}" if abs(z) >= 0.5 else "0").replace("-", "−"))
+        txt(xb + 2 * tw, top_a - 4.4, head, ha="center", va="bottom")
         txt(xb + 2 * tw, top_a - 0.9, f"{max(M[-1, 0], 0):.0f}% → {max(M[-1, -1], 0):.0f}%", ha="center",
             va="bottom", fontweight="bold")              # no gauges: day 1 -> days 8-15, the point of the block
         for c, ll in enumerate(LLAB):
-            txt(xb + (c + 0.5) * tw, top_a + 4 * th + 0.6, ll, ha="center", va="top")
+            txt(xb + (c + 0.5) * tw, top_a + 4 * th + 0.6, ll, ha="center", va="top", rotation=90)
     wa = 3 * 4 * tw + 2 * 2.4
-    txt(x0 + wa / 2, top_a + 4 * th + 3.3, "Lead (days)", ha="center", va="top")
-    cbar(fig, x0 + 3.0, top_a + 4 * th + 8.2, wa - 6.0, seq, snorm, [0, 10, 20, 30, 40], ["0", "10", "20", "30", "≥40"],
-         "MSE increase over the full network (%), median of 8 grids")
+    txt(x0 + wa / 2, top_a + 4 * th + 6.6, "Lead (days)", ha="center", va="top")
+    cbar(fig, x0 + 3.0, top_a + 4 * th + 10.6, wa - 6.0, seq, snorm, [0, 10, 20, 30, 40], ["0", "10", "20", "30", "≥40"],
+         "MSE increase (%), median of 8 grids")
 
     # ---------------------------------------------------------------- (b) the no-gauge loss against terrain relief
     rel = relief()
     xr = np.array([rel[g] for g in GRIDS])
     lt = np.array([increase(g, "G2", "d1", 1) for g in GRIDS])
     lw_ = np.array([increase(g, "G2", "d1-15", 2) for g in GRIDS])
-    bx = axmm(fig, 91.0, 5.6, 33.0, 26.4)
+    bx = axmm(fig, 89.0, 5.0, 40.0, 28.0)
     rho_t, p_t = spearmanr(xr, lt)
     rho_w, p_w = spearmanr(xr, lw_)
     bx.plot(xr, lt, "o", ms=4.0, mfc=S.NET[0], mec=S.dark(S.NET[0], 0.7), mew=0.4, ls="none",
-            label=rf"temperature, day 1, $\rho$ {rho_t:.2f}")
+            label=rf"Temperature, day 1, $\rho$ = {rho_t:.2f}")
     bx.plot(xr, lw_, "s", ms=3.4, mfc="white", mec=S.C["gauge"], mew=0.9, ls="none",
-            label=rf"wind, days 1–15, $\rho$ {rho_w:.2f}")
-    place = {"huaihe": (0, -2.6, "center", "top"), "songhua": (8, 1.4, "left", "bottom"),
-             "minjiang": (0, -2.8, "center", "top"), "djk": (0, -2.6, "right", "top")}
-    for g, (dx, dy, ha, va) in place.items():                # orientation: the extremes of relief and loss
-        i = GRIDS.index(g)
-        bx.text(xr[i] + dx, lt[i] + dy, "Danjiangkou" if g == "djk" else S.NAMES[g], fontsize=FS, ha=ha, va=va,
-                color=INK)
+            label=rf"Wind, days 1–15, $\rho$ = {rho_w:.2f}")
+    i_hi, i_lo = int(np.argmax(lt)), int(np.argmin(xr))         # orientation: the extremes of relief and loss
+    bx.text(xr[i_hi], lt[i_hi] + 3.4, SHORT[GRIDS[i_hi]], fontsize=FS, ha="center", va="bottom", color=INK)
+    bx.annotate(SHORT[GRIDS[i_lo]], xy=(xr[i_lo], lt[i_lo] + 2.0), xytext=(xr[i_lo] + 12, 33.0), fontsize=FS,
+                ha="left", va="bottom", color=INK, arrowprops=dict(arrowstyle="-", lw=0.45, color=INK, shrinkA=0.5,
+                                                                    shrinkB=0.5))
     bx.set_xlim(0, 270)
-    bx.set_ylim(0, 62)
+    bx.set_ylim(0, 60)
     bx.set_xticks([0, 100, 200])
     bx.set_yticks([0, 20, 40])
     bx.set_xlabel("Relief: elevation SD in a cell (m)", labelpad=1)
-    bx.set_ylabel("MSE increase, no gauges (%)", labelpad=1)
-    bx.legend(loc="upper left", fontsize=FS, frameon=False, handlelength=0.9, handletextpad=0.35, borderaxespad=0.05,
-              labelspacing=0.25)
-    bx.text(266, 1.6, "loss grows with relief", fontsize=FS, ha="right", va="bottom", fontweight="bold", color=INK)
-    bx.tick_params(labelsize=FS)
-
-    # ---------------------------------------------------------------- (d) streamflow: change of NSE against the base run
-    ftw, fth, top_d, xd = 6.2, 2.0, 9.4, 154.2
-    rows, dots, labs = [], [], []
-    for st, name in GAUGES:
-        base = json.load(open(os.path.join(SAT, f"FLOW_{st}_base.json")))["results"]["gefs"]
-        for run, rl in RUNS:
-            r = json.load(open(os.path.join(SAT, f"FLOW_{st}_{run}.json")))["results"]["gefs"]
-            rows.append([100 * (r[grp]["nse"] - base[grp]["nse"]) for grp in LEADS])
-            if run == "baserep":                             # base against new seeds: lower MSE of the new seeds
-                c = json.load(open(os.path.join(SAT, f"FREP2_{st}.json")))["results"]
-                dots.append([c[grp]["p_a_not_better"] > 0.95 for grp in LEADS])
-            else:
-                c = json.load(open(os.path.join(SAT, f"FCMP_{st}_{run}_base.json")))["results"]
-                dots.append([c[grp]["p_a_not_better"] < 0.05 for grp in LEADS])
-            labs.append((name, rl))
-    F = np.array(rows)
-    fdiv = S.DIV.reversed()                                  # navy = higher NSE, a gain
-    fnorm = TwoSlopeNorm(0, -3, 3)
-    gg = 0.9                                                 # one block per gauge, a gap between the gauges
-    for k in range(len(GAUGES)):
-        yk = top_d + k * (3 * fth + gg)
-        tiles(fig, xd, yk, F[3 * k:3 * k + 3], fdiv, fnorm, ftw, fth,
-              fmt=lambda z: (f"{z:+.1f}" if abs(z) >= 0.05 else "0").replace("-", "−"), dots=np.array(dots[3 * k:3 * k + 3]))
-        for i in range(3):
-            txt(xd - 0.9, yk + (i + 0.5) * fth, labs[3 * k + i][1], ha="right", va="center")
-        name = labs[3 * k][0]
-        txt(xd - 14.4, yk + 1.5 * fth, name, ha="right", va="center", fontweight="bold" if name == "Baihe" else "normal")
-    for c, ll in enumerate(LLAB):
-        txt(xd + (c + 0.5) * ftw, top_d - 0.7, ll, ha="center", va="bottom")
-    txt(xd + 2 * ftw, top_d - 3.6, "Lead (days)", ha="center", va="bottom")
-    txt(xd + 4 * ftw, 1.2, f"Baihe, day 1: {F[0, 0]:+.1f} vs seeds {F[2, 0]:+.1f}".replace("-", "−"), ha="right", va="top",
-        fontweight="bold")
-    cbar(fig, xd - 4.0, top_d + 12 * fth + 3 * gg + 3.0, 4 * ftw + 4.0, fdiv, fnorm, [-3, 0, 3], ["−3", "0", "+3"],
-         r"$\Delta$NSE ($\times10^{-2}$); • $p<0.05$")
+    bx.set_ylabel("MSE increase (%)", labelpad=1)
+    bx.legend(loc="upper left", bbox_to_anchor=(1.03, 1.02), fontsize=FS, frameon=False, handlelength=0.9,
+              handletextpad=0.35, borderaxespad=0.0, labelspacing=0.3)
+    bx.text(1.03, 0.36, "loss grows with relief", transform=bx.transAxes, fontsize=FS, ha="left", va="center",
+            fontweight="bold", color=INK)
 
     # ---------------------------------------------------------------- (c) subseasonal satellite terms per grid
-    stw, sth, top_c, xc = 4.3, 2.9, 59.4, 27.0
+    stw, sth, top_c, xc = 4.2, 3.3, 58.6, 18.0
     dnorm = TwoSlopeNorm(0, -3, 3)
     for i, g in enumerate(GRIDS):
         txt(xc - 0.9, top_c + (i + 0.5) * sth, SHORT[g], ha="right", va="center")
     tot = {}
     for b, (head, _, vk) in enumerate(VARS):
-        xb = xc + b * (6 * stw + 2.8)
+        xb = xc + b * (6 * stw + 2.4)
         M = np.array([[1e4 * subs(g)[w]["var"][vk]["vs_ctrl"][k]["diff"] for w, _ in WINDOWS for k, _ in TERMS]
                       for g in GRIDS])
         D = np.array([[(subs(g)[w]["var"][vk]["vs_ctrl"][k]["diff"] < 0
@@ -244,27 +210,59 @@ def main():
         for h, (_, wl) in enumerate(WINDOWS):
             txt(xb + (3 * h + 1.5) * stw, top_c + 8 * sth + 0.6, wl, ha="center", va="top")
         for c in range(6):
-            txt(xb + (c + 0.5) * stw, top_c + 8 * sth + 3.4, TERMS[c % 3][1], ha="center", va="top", rotation=90)
+            txt(xb + (c + 0.5) * stw, top_c + 8 * sth + 4.0, TERMS[c % 3][1], ha="center", va="top", rotation=90)
     txt(xc - 0.9, top_c + 8 * sth + 0.6, "Days", ha="right", va="top")
-    ws = 3 * 6 * stw + 2 * 2.8
-    kx = xc + ws + 10.0                                      # the colour scale and the verdict, right of the tiles
-    cbar(fig, kx, top_c + 4.0, 52.0, S.DIV, dnorm, [-3, 0, 3], ["−3", "0", "+3"],
-         r"$\Delta$MSE against the trend control ($\times10^{-4}$)")
+    ws = 3 * 6 * stw + 2 * 2.4
     pt = tot["precip"] | tot["temp"]
     best = max(int(pt[:, k::3].sum(axis=0).max()) for k in range(3))   # most grids one term improves, P or T
-    txt(kx, top_c + 13.0, r"• significantly lower error, $p<0.05$", ha="left", va="center")
-    txt(kx, top_c + 16.4, "criterion fixed before the run: one term,", ha="left", va="center")
-    txt(kx, top_c + 19.6, "precipitation or temperature, 5 of 8 grids", ha="left", va="center")
-    txt(kx, top_c + 23.2, f"met by no term: at most {best} of 8 grids", ha="left", va="center", fontweight="bold")
+    txt(xc, 47.5, rf"• $p<0.05$; criterion 5 of 8 grids for a P or T term, best {best}", ha="left", va="top")
+    cbar(fig, xc + ws + 1.8, top_c, 0, S.DIV, dnorm, [-3, 0, 3], ["−3", "0", "+3"],
+         r"$\Delta$MSE vs control ($\times10^{-4}$)", vertical=True, h=8 * sth)
+
+    # ---------------------------------------------------------------- (d) streamflow: change of NSE against the base run
+    ftw, fth, top_d, xd = 4.2, 3.4, 55.0, 127.0
+    fdiv = S.DIV.reversed()                                  # navy = higher NSE, a gain
+    fnorm = TwoSlopeNorm(0, -3, 3)
+    F = {}
+    for st, name in GAUGES:
+        base = json.load(open(os.path.join(SAT, f"FLOW_{st}_base.json")))["results"]["gefs"]
+        for run, _ in RUNS:
+            r = json.load(open(os.path.join(SAT, f"FLOW_{st}_{run}.json")))["results"]["gefs"]
+            if run == "baserep":                             # base against new seeds: lower MSE of the new seeds
+                c = json.load(open(os.path.join(SAT, f"FREP2_{st}.json")))["results"]
+                d = [c[grp]["p_a_not_better"] > 0.95 for grp in LEADS]
+            else:
+                c = json.load(open(os.path.join(SAT, f"FCMP_{st}_{run}_base.json")))["results"]
+                d = [c[grp]["p_a_not_better"] < 0.05 for grp in LEADS]
+            F[st, run] = ([100 * (r[grp]["nse"] - base[grp]["nse"]) for grp in LEADS], d)
+    for i, (_, name) in enumerate(GAUGES):
+        txt(xd - 0.9, top_d + (i + 0.5) * fth, name, ha="right", va="center",
+            fontweight="bold" if name == "Baihe" else "normal")
+    for k, (run, rl) in enumerate(RUNS):                     # one block per run: gauges x lead groups
+        xb = xd + k * (4 * ftw + 2.0)
+        M = np.array([F[st, run][0] for st, _ in GAUGES])
+        D = np.array([F[st, run][1] for st, _ in GAUGES])
+        tiles(fig, xb, top_d, M, fdiv, fnorm, ftw, fth, dots=D)
+        txt(xb + 2 * ftw, top_d - 0.9, rl, ha="center", va="bottom", fontweight="bold" if run == "full1" else "normal")
+        for c, ll in enumerate(LLAB):
+            txt(xb + (c + 0.5) * ftw, top_d + 4 * fth + 0.6, ll, ha="center", va="top", rotation=90)
+    wd = 3 * 4 * ftw + 2 * 2.0
+    txt(xd + wd / 2, top_d + 4 * fth + 6.6, "Lead (days)", ha="center", va="top")
+    b0, s0 = F["baihe", "full1"][0][0], F["baihe", "baserep"][0][0]
+    txt(xd + wd, 47.5, f"Baihe, day 1: {b0:+.1f} vs seeds {s0:+.1f}".replace("-", "−"), ha="right", va="top",
+        fontweight="bold")
+    cbar(fig, xd + 4.0, top_d + 4 * fth + 10.6, wd - 8.0, fdiv, fnorm, [-3, 0, 3], ["−3", "0", "+3"],
+         r"$\Delta$NSE ($\times10^{-2}$); • $p<0.05$")
 
     # ---------------------------------------------------------------- captions below each subfigure
-    S.subcap_text(cap, x0 + wa / 2, 46.8, "a", "Gauge loss by lead")
-    S.subcap_text(cap, 107.5, 46.8, "b", "Loss against terrain relief")
-    S.subcap_text(cap, xd + 2 * ftw - 6.0, 46.8, "d", "Streamflow change")
-    S.subcap_text(cap, xc + ws / 2, HMM - 3.4, "c", "Satellite terms, days 16–64")
+    S.subcap_text(cap, x0 + wa / 2, 42.4, "a", "Gauge loss by lead")
+    S.subcap_text(cap, 109.0, 42.4, "b", "Loss against relief")
+    S.subcap_text(cap, xc + ws / 2, HMM - 3.6, "c", "Satellite terms, days 16–64")
+    S.subcap_text(cap, xd + wd / 2, HMM - 3.6, "d", "Streamflow change")
     print(f"relief (m): {dict((g, round(v)) for g, v in rel.items())}")
     print(f"Spearman relief vs T day 1: {rho_t:.2f} (p {p_t:.3f}); vs W days 1-15: {rho_w:.2f} (p {p_w:.3f})")
     print(f"subseasonal significant gains: { {k: int(v.sum()) for k, v in tot.items()} }, P or T best term: {best}")
+    print(f"Baihe day 1: satellites {b0:+.2f}, new seeds {s0:+.2f} (NSE x 1e-2)")
     os.makedirs(S.OUT, exist_ok=True)
     N.save(fig, os.path.join(S.OUT, "fig_leads_flow"))
 

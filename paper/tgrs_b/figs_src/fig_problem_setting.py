@@ -94,7 +94,7 @@ def field(ax, z, a, cmap, vmin, vmax, dots=None, hatch=False):
 def main():
     S.setup()
     z = np.load(os.path.join(DATA, "b_setting_sample.npz"))
-    WMM, HMM = S.COL2 / S.MM, 76.0
+    WMM, HMM = S.COL2 / S.MM, 73.6
     fig = plt.figure(figsize=(S.COL2, HMM * S.MM))
     fx = lambda mm: mm / WMM            # noqa: E731
     fy = lambda mm: mm / HMM            # noqa: E731
@@ -119,8 +119,9 @@ def main():
     cb.outline.set_linewidth(0.4)
     fig.text(fx(x0 + 3 * (mw + gap) + mw * 0.33), fy(ytop - mh - 2.75), r"Gauge wind, day $t_0{-}1$ (m s$^{-1}$)",
              fontsize=N.SMALL, ha="right", va="center")
-    S.subcap_row(fig, [(a_axes, "a", f"Recent gauge observations at five network densities, Danjiangkou grid, start "
-                                     f"{str(z['start'])}")])
+    fig.text(fx(x0), fy(ytop - mh - 2.75), f"Danjiangkou grid, start {str(z['start'])}", fontsize=N.SMALL, ha="left",
+             va="center")
+    S.subcap_row(fig, [(a_axes, "a", "Gauge network density")])
 
     # ---------------------------------------------------------------- b: clocks
     ylow = ytop - mh - 8.5
@@ -133,10 +134,10 @@ def main():
         cx.add_patch(mpatches.Rectangle((a_, -i - 0.3), b_ - a_, 0.6, fc=fc, ec=ec if fc == "white" else S.dark(fc), lw=0.6))
         cx.text(-25.2, -i, lab, ha="right", va="center", fontsize=N.SMALL)
     cx.add_patch(mpatches.Rectangle((12, -2 - 0.3), 12, 0.6, fill=False, ec=S.C["mark"], lw=0.8, hatch="////"))
-    cx.plot(18, -1.5, marker="^", ms=7.6, mfc="white", mec=S.C["mark"], mew=0.8, zorder=6)
-    cx.text(18, -1.47, "!", ha="center", va="center", fontsize=5.8, color=S.C["mark"], zorder=7, fontweight="bold")
+    cx.plot(18, -1.42, marker="^", ms=12.5, mfc="white", mec=S.C["mark"], mew=0.8, zorder=6)
+    cx.text(18, -1.52, "!", ha="center", va="center", fontsize=N.SMALL, color=S.C["mark"], zorder=7, fontweight="bold")
     cx.text(24.8, -2.0, "12 h inside\nthe target day", ha="left", va="center", fontsize=N.SMALL, linespacing=1.0)
-    cx.text(0.8, -3.0, "lag 1: used", ha="left", va="center", fontsize=N.SMALL)
+    cx.text(12.8, -3.0, "lag 1: used", ha="left", va="center", fontsize=N.SMALL)
     cx.plot(0, -4, marker="D", ms=3.4, mfc=S.C["reanalysis"], mec=S.dark(S.C["reanalysis"]), mew=0.4)
     cx.text(-25.2, -4, "Reanalysis analysis", ha="right", va="center", fontsize=N.SMALL)
     cx.add_patch(mpatches.Rectangle((0, -5 - 0.3), 36.9, 0.6, fc=S.LIGHT["nwp"], ec=S.C["nwp"], lw=0.6))  # run, open-ended
@@ -164,10 +165,10 @@ def main():
         field(ax, z, a, scm, lo, hi)
         gi, gj = np.where(z["mask"].astype(bool) & np.isnan(a))
         if len(gi):                                   # the cell without a retrieval, labelled where it stands
-            ax.annotate("No retrieval", xy=(z["lon"][gj[0]], z["lat"][gi[0]]), xytext=(0.01, 0.02),
+            ax.annotate("No retrieval", xy=(z["lon"][gj[0]], z["lat"][gi[0]]), xytext=(0.06, 0.02),
                         textcoords="axes fraction", ha="left", va="bottom", fontsize=N.SMALL,
                         arrowprops=dict(arrowstyle="-", lw=0.45, color=N.INK, shrinkA=0.5, shrinkB=2.0))
-        ax.set_title(ttl + r", UTC day $t_0{-}2$", fontsize=N.SMALL, pad=1.5, loc="left")
+        ax.set_title(ttl, fontsize=N.SMALL, pad=1.5, loc="left")
         cax = fig.add_axes([fx(x + 2.0), fy(9.0), fx(27.0), fy(1.3)])
         c_axes.append(cax)
         cb = fig.colorbar(plt.cm.ScalarMappable(cmap=scm, norm=plt.Normalize(lo, hi)), cax=cax, orientation="horizontal")
@@ -175,7 +176,7 @@ def main():
         cb.outline.set_linewidth(0.4)
         cb.set_label(unit, fontsize=N.SMALL, labelpad=1.0)
     S.subcap_row(fig, [([cx], "b", "Clocks around the issue time"),
-                       (c_axes, "c", "Satellite fields that close before the issue time")])
+                       (c_axes, "c", "Satellite inputs at lag 1")])
     os.makedirs(OUT, exist_ok=True)
     N.save(fig, os.path.join(OUT, "fig_problem_setting"))
 

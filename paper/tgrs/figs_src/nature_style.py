@@ -35,7 +35,7 @@ RULE = "#BFBFBF"                                                # frames, separa
 SEA, LAND = "#E6EEF4", "#F2F0EB"                                # map background tones
 RIVER, LAKE = "#3C7DB8", "#A9C9E3"
 
-TEXT, SMALL, TITLE, LABEL = 6.5, 5.8, 7.0, 8.0                 # point sizes (Nature: 5-7 pt; labels 8 pt bold)
+TEXT, SMALL, TITLE, LABEL = 8.1, 8.1, 8.1, 8.1                 # point sizes (Nature: 5-7 pt; labels 8 pt bold)
 
 
 def setup(base: float = TEXT) -> None:

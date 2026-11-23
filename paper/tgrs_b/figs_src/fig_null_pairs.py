@@ -46,7 +46,7 @@ def main():
     ax = axmm(fig, 10.0, 10.0, 50.0, 32.0)
     bw = 0.4
     ax.axvspan(-THETA, THETA, color=S.NOISE, lw=0, zorder=0)
-    ax.axvline(0, color=INK, lw=0.6, zorder=1)
+    ax.plot([0, 0], [0, 12.6], color=INK, lw=0.6, zorder=1)          # stops below the note
     d = np.array([1e3 * p["d1-15"]["diff"] for p in pairs])
     sig = np.array([bool(p["d1-15"]["boot_sig"]) for p in pairs])
     b = np.floor((d + THETA) / bw).astype(int)                # bins with edges on -theta and +theta
@@ -62,13 +62,13 @@ def main():
             ax.plot(x, k + 0.5, "o", ms=5.6, mfc="white", mec=MID, mew=0.6, zorder=3)
     top = max(count.values())
     inside = int((np.abs(d) < THETA).sum())                  # the point of the panel (author review 2026-11-23)
-    ax.text(-3.3, top + 0.55, f"{inside} of {n} inside " + r"$\theta$,", ha="left", va="center", fontsize=N.SMALL,
+    ax.text(0.0, top + 2.6, f"{inside} of {n} inside " + r"$\theta$,", ha="center", va="center", fontsize=N.SMALL,
             fontweight="bold")
-    ax.text(-3.3, top - 0.75, f"{int(sig.sum())} called significant", ha="left", va="center", fontsize=N.SMALL,
+    ax.text(0.0, top + 1.4, f"{int(sig.sum())} significant", ha="center", va="center", fontsize=N.SMALL,
             fontweight="bold")
     ax.set_xlim(-3.4, 3.4)
     ax.set_xticks([-3, -2, -1, 0, 1, 2, 3])
-    ax.set_ylim(0, top + 1.2)
+    ax.set_ylim(0, top + 3.6)
     ax.set_yticks(range(0, top + 1, 2))
     ax.set_xlabel(r"$\Delta$MSE of a null pair, days 1–15 ($\times10^{-3}$)")
     ax.set_ylabel("Number of pairs")
@@ -99,7 +99,7 @@ def main():
                            zorder=0))
     for c, lab in enumerate(GLAB):
         bx.text(x0 + c * dx + ww / 2, y0 - 1.4, lab, ha="center", va="bottom", fontsize=N.SMALL)
-    bx.text(x0 + 2 * dx + ww / 2, y0 - 4.4, "Lead days", ha="center", va="bottom", fontsize=N.SMALL)
+    bx.text(x0 + 2 * dx + ww / 2, y0 - 4.4, "Lead (days)", ha="center", va="bottom", fontsize=N.SMALL)
     for r, (key, lab, col) in enumerate(tests):
         yt = y0 + r * dy
         bx.text(x0 - 1.6, yt + wh / 2, lab, ha="right", va="center", fontsize=N.SMALL, linespacing=1.0,
@@ -130,8 +130,8 @@ def main():
     cx.bar(x + 0.2, sd_boot, width=0.38, color=LIGHT, ec=S.dark(LIGHT, 0.7), lw=0.4, label="start bootstrap",
            zorder=2)
     cx.set_xticks(x)
-    cx.set_xticklabels(GLAB, rotation=40, ha="right", rotation_mode="anchor")
-    cx.set_xlabel("Lead days")
+    cx.set_xticklabels(GLAB)
+    cx.set_xlabel("Lead (days)")
     cx.set_ylabel(r"Standard deviation ($\times10^{-3}$)")
     cx.set_ylim(0, 4.7)
     ratio = np.array(sd_boot) / np.array(sd_null)              # the point: the bootstrap misses the seed spread

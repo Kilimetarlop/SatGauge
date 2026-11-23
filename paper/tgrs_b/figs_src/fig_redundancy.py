@@ -164,14 +164,14 @@ def main():
     keys = [plt.Line2D([], [], color=DIVIDE, lw=0.55, label="Sub-basin divide, HydroBASINS level 5"),
             plt.Line2D([], [], color=BASIN, lw=1.0, label="River basin boundary"),
             mpatches.Patch(fc=GAP, ec="none", label="No soil-moisture retrieval")]
-    fig.legend(handles=keys, loc="lower center", ncol=3, bbox_to_anchor=(0.47, 0.985), fontsize=N.SMALL,
+    fig.legend(handles=keys, loc="lower center", ncol=3, bbox_to_anchor=(0.5, 0.985), fontsize=N.SMALL,
                handlelength=2.0, columnspacing=1.6, borderaxespad=0.0)
     cax = fig.add_subplot(top[0, 4])
     cb = fig.colorbar(im, cax=cax)
-    cb.set_label("Correlation, 30-d moisture vs rain", fontsize=5.8)
+    cb.set_label("Correlation,\n30-d moisture vs rain", fontsize=N.SMALL, linespacing=1.25)
     cb.ax.tick_params(labelsize=6.3, length=1.5)
     cb.outline.set_linewidth(0.4)
-    bot = gs[1].subgridspec(1, 3, wspace=0.2)
+    bot = gs[1].subgridspec(1, 3, wspace=0.3)
     D = {g: np.load(os.path.join(DATA, f"D_{g}.npz")) for g in GRIDS}
     x = np.arange(len(FEAT))
     for v in range(3):                                    # each variable on its own scale, so every panel is filled
@@ -190,17 +190,17 @@ def main():
                 ax.plot(x[j] + off + rng.uniform(-0.1, 0.1, len(GRIDS)), vals[:, j], "o", ms=2.1, mfc="white",
                         mec=N.INK, mew=0.4, zorder=3)
         ax.set_xticks(x)
-        ax.set_xticklabels([f[2] for f in FEAT], rotation=30, ha="right", rotation_mode="anchor", fontsize=6.6)
+        ax.set_xticklabels([f[2].replace(" ", "\n", 1) for f in FEAT], fontsize=N.SMALL, linespacing=1.0)
+        ax.set_xlabel("Satellite input", labelpad=1)
         ax.set_ylim(0, 1.36 * top)                            # headroom for the point of the panel
         ax.text(0.02, 0.95, f"the forecast residual keeps {100 * means['residual'] / means['obs']:.0f}%",
                 transform=ax.transAxes, ha="left", va="center", fontsize=6.6, fontweight="bold", color=N.INK)
         ax.set_title(f"({'efg'[v]}) {S.VARS[v]}, lead 1", loc="left", fontsize=7.6)
-        if v == 0:
-            ax.set_ylabel("|Correlation|")
+        ax.set_ylabel("|Correlation|", labelpad=1)
         if v == 2:                                            # below the line that states the point of the panel
             ax.legend(loc="upper right", bbox_to_anchor=(1.0, 0.89), fontsize=6.4, handlelength=1.2, borderaxespad=0.0,
                       ncol=1)
-    fig.subplots_adjust(left=0.07, right=0.97, top=0.93, bottom=0.12)
+    fig.subplots_adjust(left=0.07, right=0.952, top=0.93, bottom=0.16)
     N.save(fig, os.path.join(HERE_B, "..", "figs", "fig_redundancy"))
 
 

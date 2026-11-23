@@ -31,8 +31,8 @@ FILES = {"G1s2": ("G1s2_{}.json", "g1s2"), "G1s4": ("G1s4_{}.json", "g1s4"), "G1
          "G2": ("EB3_{}.json", "g2")}
 THETA, SIG1 = 2.6, 4.03
 WMM, HMM = S.COL2 / S.MM, 55.6
-TW, TH, GG = 3.15, 3.35, 0.8                           # tile width, tile height, gap between groups (mm)
-TOP = 8.4                                            # top of the tiles (mm from the top edge): key, head, verdict
+TW, TH, GG = 3.4, 3.3, 0.8                           # tile width, tile height, gap between groups (mm)
+TOP = 8.0                                            # top of the tiles (mm from the top edge): key, head, verdict
 
 
 def msss(g, lv):
@@ -55,9 +55,9 @@ def tiles(fig, x, M, cmap, norm, labels, head, fmt=None, out=None, dots=None, ve
     ax = axmm(fig, x, TOP, nc * TW, nr * TH)
     ax.imshow(M, cmap=cmap, norm=norm, aspect="auto", interpolation="nearest", extent=[-0.5, nc - 0.5, nr - 0.5, -0.5])
     for i in range(1, nr):
-        ax.axhline(i - 0.5, color="white", lw=0.6)
+        ax.axhline(i - 0.5, color="white", lw=0.3)
     for j in range(1, nc):
-        ax.axvline(j - 0.5, color="white", lw=0.6)
+        ax.axvline(j - 0.5, color="white", lw=0.3)
     if fmt is not None:
         for i in range(nr):
             for j in range(nc):
@@ -103,7 +103,8 @@ def cbar(fig, x, w, top, cmap, norm, ticks, labels, title, band=None, band_label
         lo, hi = band
         cax.plot([lo, lo, hi, hi], [1.35, 1.9, 1.9, 1.35], color=N.INK, lw=0.45, clip_on=False,
                  transform=cax.get_xaxis_transform())
-        cax.text((lo + hi) / 2, 2.25, band_label, ha="center", va="bottom", fontsize=N.SMALL,
+        if band_label:
+            cax.text((lo + hi) / 2, 2.25, band_label, ha="center", va="bottom", fontsize=N.SMALL,
                  transform=cax.get_xaxis_transform())
     return cax
 
@@ -112,15 +113,15 @@ def main():
     S.setup()
     summ = json.load(open(os.path.join(R15, "gauge_density_summary.json")))
     fig = plt.figure(figsize=(S.COL2, HMM * S.MM))
-    x0 = 20.2
+    x0 = 17.6
     for i, g in enumerate(GRIDS):                         # row labels, shared by the four panels
-        fig.text((x0 - 0.8) / WMM, (HMM - TOP - (i + 0.5) * TH) / HMM, S.NAMES[g], ha="right", va="center",
-                 fontsize=N.SMALL)
+        fig.text((x0 - 0.8) / WMM, (HMM - TOP - (i + 0.5) * TH) / HMM, ("Danjiangkou" if g == "djk" else S.NAMES[g]), ha="right",
+                 va="center", fontsize=N.SMALL)
     seq, snorm = S.GAUGE_SEQ, Normalize(0, 50)
-    pct = lambda v: f"{v:.0f}" if abs(v) >= 0.5 else "0"      # noqa: E731
+    pct = lambda v: (f"{v:.0f}" if abs(v) >= 0.5 else "0").replace("-", "−")      # noqa: E731
     xs = {}
     for p, grp in enumerate(["d1", "d1-15"]):              # (a, b) error increase by variable and network
-        xb = x0 + p * (3 * 4 * TW + 2 * GG + 4.6)
+        xb = x0 + p * (3 * 4 * TW + 2 * GG + 2.4)
         axs = []
         for v, head in enumerate(["Precip.", "Temp.", "Wind"]):
             M = np.array([[100 * ((1 - msss(g, lv)[grp][v]) / (1 - msss(g, "G0")[grp][v]) - 1) for lv, _ in LEVELS[1:]]
@@ -128,9 +129,9 @@ def main():
             axs.append(tiles(fig, xb + v * (4 * TW + GG), M, seq, snorm, [lab for _, lab in LEVELS[1:]], head, pct,
                              verdict=f"up to {max(int(np.round(M).max()), 0)}%"))
         xs["ab"[p]] = (xb, axs)
-    xc0 = x0 + 2 * (3 * 4 * TW + 2 * GG) + 4.6 + 4.6
+    xc0 = x0 + 2 * (3 * 4 * TW + 2 * GG) + 2.4 + 2.4
     for p, (grp, band) in enumerate([("d1-15", THETA), ("d1", 2 * SIG1)]):    # (c, d) satellite and seed changes
-        xb = xc0 + p * (2 * 5 * TW + GG + 4.0)
+        xb = xc0 + p * (2 * 5 * TW + GG + 2.4)
         dnorm = TwoSlopeNorm(0, -2 * band, 2 * band)
         axs = []
         for k, (key, head) in enumerate([("sat", "Satellites added"), ("rep", "New seeds")]):
@@ -141,27 +142,28 @@ def main():
             axs.append(tiles(fig, xb + k * (5 * TW + GG), M, S.DIV, dnorm, [lab for _, lab in LEVELS], head,
                              out=out, dots=boot, verdict=(int(out.sum()), int(boot.sum()))))
         xs["cd"[p]] = (xb, axs, band, dnorm)
-    ytb = TOP + 8 * TH + 9.4                              # colour bars under the tiles
+    ytb = TOP + 8 * TH + 8.2                              # colour bars under the tiles
     xa = xs["a"][0]
-    wab = 2 * (3 * 4 * TW + 2 * GG) + 4.6
-    ca = cbar(fig, xa + 2.0, wab - 4.0, ytb, seq, snorm, [0, 10, 20, 30, 40, 50],
+    wab = 2 * (3 * 4 * TW + 2 * GG) + 2.4
+    ca = cbar(fig, xa + 2.0, 0.5 * wab, ytb, seq, snorm, [0, 10, 20, 30, 40, 50],
               ["0", "10", "20", "30", "40", "≥50"], "MSE increase over the full network (%)")
     cc = cbar(fig, xs["c"][0] + 3.0, 2 * 5 * TW + GG - 6.0, ytb, S.DIV, xs["c"][3], [-5, -2.6, 0, 2.6, 5],
-              ["−5", "−2.6", "0", "2.6", "5"], r"$\Delta$MSE ($\times10^{-3}$)", (-2.6, 2.6), r"noise threshold $\theta$")
+              ["−5", "−2.6", "0", "2.6", "5"], r"$\Delta$MSE ($\times10^{-3}$), bracket $\pm\theta$", (-2.6, 2.6), None)
     cd = cbar(fig, xs["d"][0] + 3.0, 2 * 5 * TW + GG - 6.0, ytb, S.DIV, xs["d"][3], [-16, -8.1, 0, 8.1, 16],
-              ["−16", "−8.1", "0", "8.1", "16"], r"$\Delta$MSE ($\times10^{-3}$)", (-8.1, 8.1), "first-day noise")
+              ["−16", "−8.1", "0", "8.1", "16"], r"$\Delta$MSE ($\times10^{-3}$), bracket $\pm2\sigma_1$", (-8.1, 8.1), None)
     wa, wc = 3 * 4 * TW + 2 * GG, 2 * 5 * TW + GG
     cl, cr = x0 - 1.0, xs["d"][0] + wc + 1.0              # captions at fixed places, centred on their tiles; the
     cap = fig.add_axes([cl / WMM, 0, (cr - cl) / WMM, 1])  # caption layer spans the tiles only, not the page width
     cap.set_xlim(cl, cr)
     cap.set_ylim(HMM, 0)
     cap.axis("off")
-    kx, ky = xs["c"][0] + 0.6, 1.6                        # key of the marks of (c, d), above their heads
+    kx, ky = xa + 0.5 * wab + 7.0, ytb + 1.2               # key of the marks of (c, d), beside the bar of (a, b)
     cap.plot(kx, ky, "s", ms=3.0, mfc="none", mec=S.C["mark"], mew=0.8)
     cap.text(kx + 1.2, ky, "beyond the noise band", ha="left", va="center", fontsize=N.SMALL)
-    cap.plot(kx + 22.0, ky, "o", ms=1.9, mfc=N.INK, mec=N.INK, mew=0)
-    cap.text(kx + 23.0, ky, r"start bootstrap alone, $p<0.05$", ha="left", va="center", fontsize=N.SMALL)
-    yc = ytb + 7.6
+    cap.plot(kx, ky + 3.4, "o", ms=1.9, mfc=N.INK, mec=N.INK, mew=0)
+    cap.text(kx + 1.2, ky + 3.4, r"start bootstrap alone, $p<0.05$", ha="left", va="center", fontsize=N.SMALL)
+    cap.text(x0 - 0.8, TOP + 8 * TH + 4.0, "Network", ha="right", va="center", fontsize=N.SMALL)   # row of the tick labels
+    yc = ytb + 9.4
     for key, w, title in (("a", wa, "Error increase, day 1"), ("b", wa, "Error increase, days 1–15"),
                           ("c", wc, "Satellite change, days 1–15"), ("d", wc, "Satellite change, day 1")):
         S.subcap_text(cap, xs[key][0] + w / 2, yc, key, title)
