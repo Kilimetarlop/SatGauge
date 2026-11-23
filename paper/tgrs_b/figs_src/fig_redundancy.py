@@ -138,7 +138,7 @@ def basin_overlay(ax, g, ext, cells):
 
 def main():
     S.setup()
-    fig = plt.figure(figsize=(S.COL2, 3.48))
+    fig = plt.figure(figsize=(S.COL2, 3.15))
     gs = fig.add_gridspec(2, 1, height_ratios=[1, 1.15], hspace=0.3)
     top = gs[0].subgridspec(1, 5, width_ratios=[1, 1, 1, 1, 0.06], wspace=0.08)
     for i, g in enumerate(MAPS):

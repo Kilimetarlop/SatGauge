@@ -43,7 +43,7 @@ TERMS = [("sm", "SM"), ("olr", "OLR"), ("both", "Both")]
 WINDOWS = [("d16-30", "16–30"), ("d31-64", "31–64")]
 GAUGES = [("baihe", "Baihe"), ("wangjiaba", "Wangjiaba"), ("bantai", "Bantai"), ("lutaizi", "Lutaizi")]
 RUNS = [("full1", "Satellites"), ("sm1", "Moisture only"), ("baserep", "New seeds")]
-WMM, HMM = S.COL2 / S.MM, 99.4
+WMM, HMM = S.COL2 / S.MM, 97.2
 INK, FS = N.INK, N.SMALL
 
 
@@ -143,7 +143,7 @@ def main():
     txt = lambda x, y, s, **k: cap.text(x, y, s, fontsize=k.pop("fontsize", FS), color=INK, **k)  # noqa: E731
 
     # ---------------------------------------------------------------- (a) gauge loss by lead, median of the grids
-    tw, th, top_a, x0 = 4.6, 3.6, 8.4, 15.0
+    tw, th, top_a, x0 = 4.6, 3.35, 8.4, 15.0
     seq, snorm = S.GAUGE_SEQ, Normalize(0, 40)
     for r, (_, lab, _, _) in enumerate(LEVELS):
         txt(x0 - 0.9, top_a + (r + 0.5) * th, lab, ha="right", va="center")
@@ -167,7 +167,7 @@ def main():
     xr = np.array([rel[g] for g in GRIDS])
     lt = np.array([increase(g, "G2", "d1", 1) for g in GRIDS])
     lw_ = np.array([increase(g, "G2", "d1-15", 2) for g in GRIDS])
-    bx = axmm(fig, 89.0, 5.0, 40.0, 28.0)
+    bx = axmm(fig, 89.0, 5.0, 40.0, 27.0)
     rho_t, p_t = spearmanr(xr, lt)
     rho_w, p_w = spearmanr(xr, lw_)
     bx.plot(xr, lt, "o", ms=4.0, mfc=S.NET[0], mec=S.dark(S.NET[0], 0.7), mew=0.4, ls="none",
@@ -191,7 +191,7 @@ def main():
             fontweight="bold", color=INK)
 
     # ---------------------------------------------------------------- (c) subseasonal satellite terms per grid
-    stw, sth, top_c, xc = 4.2, 3.3, 58.6, 18.0
+    stw, sth, top_c, xc = 4.2, 3.15, 57.6, 18.0
     dnorm = TwoSlopeNorm(0, -3, 3)
     for i, g in enumerate(GRIDS):
         txt(xc - 0.9, top_c + (i + 0.5) * sth, SHORT[g], ha="right", va="center")
@@ -215,12 +215,12 @@ def main():
     ws = 3 * 6 * stw + 2 * 2.4
     pt = tot["precip"] | tot["temp"]
     best = max(int(pt[:, k::3].sum(axis=0).max()) for k in range(3))   # most grids one term improves, P or T
-    txt(xc, 47.5, rf"• $p<0.05$; criterion 5 of 8 grids for a P or T term, best {best}", ha="left", va="top")
+    txt(xc, 46.5, rf"• $p<0.05$; criterion 5 of 8 grids for a P or T term, best {best}", ha="left", va="top")
     cbar(fig, xc + ws + 1.8, top_c, 0, S.DIV, dnorm, [-3, 0, 3], ["−3", "0", "+3"],
          r"$\Delta$MSE vs control ($\times10^{-4}$)", vertical=True, h=8 * sth)
 
     # ---------------------------------------------------------------- (d) streamflow: change of NSE against the base run
-    ftw, fth, top_d, xd = 4.2, 3.4, 55.0, 127.0
+    ftw, fth, top_d, xd = 4.2, 3.4, 54.0, 127.0
     fdiv = S.DIV.reversed()                                  # navy = higher NSE, a gain
     fnorm = TwoSlopeNorm(0, -3, 3)
     F = {}
@@ -249,14 +249,14 @@ def main():
     wd = 3 * 4 * ftw + 2 * 2.0
     txt(xd + wd / 2, top_d + 4 * fth + 6.6, "Lead (days)", ha="center", va="top")
     b0, s0 = F["baihe", "full1"][0][0], F["baihe", "baserep"][0][0]
-    txt(xd + wd, 47.5, f"Baihe, day 1: {b0:+.1f} vs seeds {s0:+.1f}".replace("-", "−"), ha="right", va="top",
+    txt(xd + wd, 46.5, f"Baihe, day 1: {b0:+.1f} vs seeds {s0:+.1f}".replace("-", "−"), ha="right", va="top",
         fontweight="bold")
     cbar(fig, xd + 4.0, top_d + 4 * fth + 10.6, wd - 8.0, fdiv, fnorm, [-3, 0, 3], ["−3", "0", "+3"],
          r"$\Delta$NSE ($\times10^{-2}$); • $p<0.05$")
 
     # ---------------------------------------------------------------- captions below each subfigure
-    S.subcap_text(cap, x0 + wa / 2, 42.4, "a", "Gauge loss by lead")
-    S.subcap_text(cap, 109.0, 42.4, "b", "Loss against relief")
+    S.subcap_text(cap, x0 + wa / 2, 41.4, "a", "Gauge loss by lead")
+    S.subcap_text(cap, 109.0, 41.4, "b", "Loss against relief")
     S.subcap_text(cap, xc + ws / 2, HMM - 3.6, "c", "Satellite terms, days 16–64")
     S.subcap_text(cap, xd + wd / 2, HMM - 3.6, "d", "Streamflow change")
     print(f"relief (m): {dict((g, round(v)) for g, v in rel.items())}")

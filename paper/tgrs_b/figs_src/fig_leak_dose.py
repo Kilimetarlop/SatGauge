@@ -45,8 +45,8 @@ def sat_lag(g):
 def main():
     S.setup()
     names = dict(S.GRID_NAMES, djk="Danjiangkou basin")
-    fig = plt.figure(figsize=(S.COL2, 2.0))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.25, 1.1, 0.8], wspace=0.33, left=0.065, right=0.978, bottom=0.236, top=0.734)
+    fig = plt.figure(figsize=(S.COL2, 1.92))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.25, 1.1, 0.8], wspace=0.33, left=0.065, right=0.978, bottom=0.246, top=0.723)
     green, sky, ink = S.C["reanalysis"], S.C["satellite"], N.INK
     thin = "#9FD3CA"                                 # one line per grid, light teal
 
@@ -146,7 +146,7 @@ def main():
     ax.set_xticks(lags)
     ax.set_xticklabels([r"$d-1$", r"$d$", r"$d+1$"])
     ax.set_xlim(-1.5, 1.5)
-    ax.set_ylim(-0.05, 1.32)
+    ax.set_ylim(-0.05, 1.5)
     ax.set_yticks([0, 0.4, 0.8])
     ax.set_xlabel("Gauge day")
     ax.set_ylabel("Correlation")

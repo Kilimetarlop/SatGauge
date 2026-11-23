@@ -27,7 +27,7 @@ GRIDS = S.GRIDS
 GROUPS = ["d1", "d2-3", "d4-7", "d8-15", "d1-15"]
 GLAB = ["1", "2–3", "4–7", "8–15", "1–15"]
 THETA = 2.6
-WMM, HMM = S.COL2 / S.MM, 58.0
+WMM, HMM = S.COL2 / S.MM, 55.0
 INK, MID, LIGHT = N.INK, "#7A7A7A", "#BDBDBD"
 
 
@@ -43,7 +43,7 @@ def main():
     fig = plt.figure(figsize=(S.COL2, HMM * S.MM))
 
     # (a) dot histogram of the null differences
-    ax = axmm(fig, 10.0, 10.0, 50.0, 32.0)
+    ax = axmm(fig, 10.0, 10.0, 50.0, 29.0)
     bw = 0.4
     ax.axvspan(-THETA, THETA, color=S.NOISE, lw=0, zorder=0)
     ax.plot([0, 0], [0, 12.6], color=INK, lw=0.6, zorder=1)          # stops below the note
@@ -57,9 +57,9 @@ def main():
         count[b[i]] = k + 1
         x = -THETA + (b[i] + 0.5) * bw
         if sig[i]:
-            ax.plot(x, k + 0.5, "o", ms=5.6, mfc="#5A5A5A", mec=S.C["mark"], mew=0.9, zorder=3)
+            ax.plot(x, k + 0.5, "o", ms=5.0, mfc="#5A5A5A", mec=S.C["mark"], mew=0.9, zorder=3)
         else:
-            ax.plot(x, k + 0.5, "o", ms=5.6, mfc="white", mec=MID, mew=0.6, zorder=3)
+            ax.plot(x, k + 0.5, "o", ms=5.0, mfc="white", mec=MID, mew=0.6, zorder=3)
     top = max(count.values())
     inside = int((np.abs(d) < THETA).sum())                  # the point of the panel (author review 2026-11-23)
     ax.text(0.0, top + 2.6, f"{inside} of {n} inside " + r"$\theta$,", ha="center", va="center", fontsize=N.SMALL,
@@ -81,14 +81,14 @@ def main():
     S.ptitle(ax, "a", "Null pairs, days 1–15")
 
     # (b) unit counts: 48 squares per test and lead group, the pairs called significant filled
-    bx = axmm(fig, 72.0, 2.0, 62.0, 40.0)
+    bx = axmm(fig, 72.0, 2.0, 62.0, 37.0)
     bx.set_xlim(0, 62.0)
-    bx.set_ylim(40.0, 0)
+    bx.set_ylim(37.0, 0)
     bx.set_aspect("equal")
     bx.axis("off")
     sq, gp = 1.0, 0.2
     ww, wh = 8 * (sq + gp) - gp, 6 * (sq + gp) - gp
-    x0, dx, y0, dy = 3.4, 12.2, 4.6, 12.3
+    x0, dx, y0, dy = 3.4, 12.2, 4.6, 11.0
     tests = [("boot_sig", "Start\nbootstrap", MID), ("hboot_sig", "Two-level\nbootstrap", LIGHT),
              ("theta_sig", "Threshold\nrule", INK)]
     # bold: the proposed rule and the lowest rate of each lead group, ties included (author review 2026-11-21)
@@ -122,7 +122,7 @@ def main():
     S.subcap(bx, "b", "Pairs each test calls significant")
 
     # (c) spread of retraining against the spread of the start bootstrap
-    cx = axmm(fig, 147.0, 4.0, 33.5, 38.0)
+    cx = axmm(fig, 147.0, 4.0, 33.5, 35.0)
     x = np.arange(len(GROUPS))
     sd_null = [1e3 * np.sqrt(np.mean([p[g]["diff"] ** 2 for p in pairs])) for g in GROUPS]
     sd_boot = [1e3 * np.mean([p[g]["boot_sd"] for p in pairs]) for g in GROUPS]

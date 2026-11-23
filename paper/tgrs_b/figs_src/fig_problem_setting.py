@@ -94,7 +94,7 @@ def field(ax, z, a, cmap, vmin, vmax, dots=None, hatch=False):
 def main():
     S.setup()
     z = np.load(os.path.join(DATA, "b_setting_sample.npz"))
-    WMM, HMM = S.COL2 / S.MM, 73.6
+    WMM, HMM = S.COL2 / S.MM, 71.4
     fig = plt.figure(figsize=(S.COL2, HMM * S.MM))
     fx = lambda mm: mm / WMM            # noqa: E731
     fy = lambda mm: mm / HMM            # noqa: E731

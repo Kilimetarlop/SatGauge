@@ -136,7 +136,7 @@ def draw_climate(ax, ext, K, data_part, nodata_part, regrid=2200):
 
 def main():
     S.setup()
-    WMM, HMM = S.COL2 / S.MM, 92.0
+    WMM, HMM = S.COL2 / S.MM, 89.0
     fig = plt.figure(figsize=(S.COL2, HMM * S.MM))
     fx = lambda mm: mm / WMM            # noqa: E731
     fy = lambda mm: mm / HMM            # noqa: E731
@@ -148,7 +148,7 @@ def main():
     b = np.load(os.path.join(HFM, "data", "runoff_hanjiang", "basins_hydrosheds.npz"))
 
     # ---------------------------------------------------------------- a: climate of China, grids, basins, gauges
-    ax = fig.add_axes([fx(9.4), fy(12.0), fx(92.0), fy(74.0)], projection=ALB)
+    ax = fig.add_axes([fx(9.4), fy(12.0), fx(88.5), fy(71.0)], projection=ALB)
     ax.set_extent([73.0, 135.5, 16.0, 54.2], crs=PC)
     ax.set_anchor("NW")
     ax.apply_aspect()
