@@ -1,0 +1,2 @@
+# v68_0: ERA5 6-hourly download for EB1 placed first so the CPU job is not starved behind GPU jobs
+E1_dl @gpu=cpu @done=/root/autodl-tmp/era5_wb2_dl/download_done_6h.json cd code && /root/autodl-tmp/dlenv/bin/python -I scripts/download_wb2_era5.py --out_dir /root/autodl-tmp/era5_wb2_dl --vars total_precipitation_6hr,total_column_water_vapour --hours all --workers 96
