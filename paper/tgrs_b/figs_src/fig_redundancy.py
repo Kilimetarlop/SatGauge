@@ -92,11 +92,9 @@ def river_basin(name):
     """The river basin of a grid, as on the study-area map (figs_data/catchments/river_basins_lev05.json)."""
     U = units_lev05()
     spec = json.load(open(os.path.join(TGRS, "catchments", "river_basins_lev05.json")))
-    g = unary_union([U[k] for k in spec[name]["units"] if k in U]).buffer(0)
-    if name != "Huai":
-        return g
-    coast = json.load(open(os.path.join(TGRS, "catchments", spec[name]["coast_geojson"])))["geometry"]  # Lianyungang-Rizhao
-    return unary_union([g, shape(coast)]).buffer(0).difference(box(120.4, 30.0, 123.5, 32.25))
+    if name == "Huai":                                     # fitted to the extent of the basin map (prep_huai_map.py)
+        return shape(json.load(open(os.path.join(TGRS, "catchments", spec[name]["outline_geojson"])))["geometry"]).buffer(0)
+    return unary_union([U[k] for k in spec[name]["units"] if k in U]).buffer(0)
 
 
 def draw_lines(ax, geom, **kw):

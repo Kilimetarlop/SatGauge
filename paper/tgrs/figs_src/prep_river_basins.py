@@ -9,7 +9,8 @@ the 46 500-km2 Ordos endorheic area, which HydroSHEDS does not route to the rive
 Endorheic units (ENDO > 0) hang on the river trees through virtual links; only the Ordos sink inside the Yellow River
 bend belongs to a basin here, and the others (Alxa Plateau, Qinghai Lake), 126 500 km2, are left out (2026-11-25).
 The Huai River basin also takes the coastal rivers from Lianyungang to Rizhao, cut from the Lianyungang-Qingdao coastal
-unit with 15" flow directions by prep_huai_coast.py (figs_data/catchments/huai_coast_15s.geojson).
+unit with 15" flow directions by prep_huai_coast.py (figs_data/catchments/huai_coast_15s.geojson), and
+prep_huai_map.py then fits the outline to the extent of the basin map (huai_basin.geojson, drawn on the maps).
 Writes figs_data/catchments/river_basins_lev05.json (unit ids, areas, bounds)."""
 import json
 import os
@@ -102,14 +103,17 @@ def main():
           f"bounds {[round(v, 1) for v in geom.bounds]}")
     # the coastal rivers from Lianyungang to Rizhao (prep_huai_coast.py), then the clip at the Rutai canal, as drawn
     from pyproj import Geod
-    from shapely.geometry import box, shape
+    from shapely.geometry import box, mapping, shape
     coast = shape(json.load(open(COAST))["geometry"])
     geom = unary_union([geom, coast]).buffer(0).difference(box(120.4, 30.0, 123.5, 32.25))
     area = abs(Geod(ellps="WGS84").geometry_area_perimeter(geom)[0]) / 1e6
     print(f"Huai (drawn: with the Lianyungang-Rizhao coast, clipped at the Rutai canal) {area:9.0f} km2 vs 270000 "
           f"({100 * (area / 270000 - 1):+5.1f}%) bounds {[round(v, 2) for v in geom.bounds]}")
-    res["Huai"] = dict(units=sorted(full), coast_geojson=os.path.basename(COAST), area_km2=round(area),
-                       official_km2=270000, bounds=[round(v, 2) for v in geom.bounds])
+    json.dump({"type": "Feature", "properties": {"area_km2": round(area)}, "geometry": mapping(geom)},
+              open(os.path.join(DATA, "catchments", "huai_base_15s.geojson"), "w"))
+    # the outline drawn on the maps is this base outline fitted to the extent of the basin map (prep_huai_map.py)
+    res["Huai"] = dict(units=sorted(full), base_geojson="huai_base_15s.geojson", outline_geojson="huai_basin.geojson",
+                       area_km2=round(area), official_km2=270000, bounds=[round(v, 2) for v in geom.bounds])
     os.makedirs(os.path.join(DATA, "catchments"), exist_ok=True)
     json.dump(res, open(os.path.join(DATA, "catchments", "river_basins_lev05.json"), "w"), indent=1)
 
