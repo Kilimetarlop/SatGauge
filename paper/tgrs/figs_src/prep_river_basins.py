@@ -6,6 +6,10 @@ between them; it is checked against the official extent.
 Reference areas, used here as a check: Songhua 556 800 km2, Huai about 270 000 km2 (Huai system 190 000,
 Yishusi 80 000), Xijiang 353 100 km2, Minjiang 135 881 km2, Hanjiang 159 000 km2, Yellow River 813 400 km2 including
 the 46 500-km2 Ordos endorheic area, which HydroSHEDS does not route to the river.
+Endorheic units (ENDO > 0) hang on the river trees through virtual links; only the Ordos sink inside the Yellow River
+bend belongs to a basin here, and the others (Alxa Plateau, Qinghai Lake), 126 500 km2, are left out (2026-11-25).
+The Huai River basin also takes the coastal rivers from Lianyungang to Rizhao, cut from the Lianyungang-Qingdao coastal
+unit with 15" flow directions by prep_huai_coast.py (figs_data/catchments/huai_coast_15s.geojson).
 Writes figs_data/catchments/river_basins_lev05.json (unit ids, areas, bounds)."""
 import json
 import os
@@ -22,6 +26,8 @@ SHP = os.path.join(DATA, "hydrobasins", "hybas_as_lev05_v1c")
 BASINS = [("Songhua", (132.45, 47.65), 556800), ("Xijiang", (112.83, 23.17), 353100),
           ("Minjiang", (104.62, 28.78), 135881), ("Hanjiang", (114.28, 30.57), 159000),
           ("Yellow River", (118.95, 37.75), 813400 - 46500), ("Huai system", (118.55, 33.25), 158000)]
+KEEP_ENDO = {4050051600}                          # the Ordos endorheic sink inside the Yellow River bend
+COAST = os.path.join(DATA, "catchments", "huai_coast_15s.geojson")
 
 
 def main():
@@ -30,15 +36,20 @@ def main():
     for r in rd.records():
         a = r.attributes
         U[int(a["HYBAS_ID"])] = dict(down=int(a["NEXT_DOWN"]), sub=float(a["SUB_AREA"]), up=float(a["UP_AREA"]),
-                                      geom=r.geometry)
+                                      endo=int(a["ENDO"]), geom=r.geometry)
     kids = {}
     for k, u in U.items():
         kids.setdefault(u["down"], []).append(k)
 
-    def upstream(k):
+    def upstream(k, skipped=None):
+        """Every unit draining to k; an endorheic unit and its tree are skipped unless listed in KEEP_ENDO."""
         out, stack = [], [k]
         while stack:
             x = stack.pop()
+            if U[x]["endo"] and x not in KEEP_ENDO and x != k:
+                if skipped is not None:
+                    skipped.append(x)
+                continue
             out.append(x)
             stack += kids.get(x, [])
         return out
@@ -48,7 +59,11 @@ def main():
         pt = Point(lo, la)
         cand = [k for k, u in U.items() if u["geom"].distance(pt) < 0.7]
         best = min(cand, key=lambda k: abs(U[k]["up"] - target))
-        ids = upstream(best)
+        skipped = []
+        ids = upstream(best, skipped)
+        if skipped:
+            print(f"{name}: {len(skipped)} endorheic units left out, {sum(U[k]['sub'] for k in skipped):.0f} km2 "
+                  f"(kept: {[k for k in ids if U[k]['endo']]})")
         area = sum(U[k]["sub"] for k in ids)
         geom = unary_union([U[k]["geom"] for k in ids])
         res[name] = dict(outlet_unit=best, units=ids, area_km2=round(area), official_km2=target,
@@ -85,7 +100,16 @@ def main():
     geom = unary_union([U[k]["geom"] for k in full if k in U])
     print(f"Huai (with coast) {len(full)} units {area:9.0f} km2 vs 270000 ({100 * (area / 270000 - 1):+5.1f}%) "
           f"bounds {[round(v, 1) for v in geom.bounds]}")
-    res["Huai"] = dict(units=sorted(full), area_km2=round(area), official_km2=270000, bounds=[round(v, 2) for v in geom.bounds])
+    # the coastal rivers from Lianyungang to Rizhao (prep_huai_coast.py), then the clip at the Rutai canal, as drawn
+    from pyproj import Geod
+    from shapely.geometry import box, shape
+    coast = shape(json.load(open(COAST))["geometry"])
+    geom = unary_union([geom, coast]).buffer(0).difference(box(120.4, 30.0, 123.5, 32.25))
+    area = abs(Geod(ellps="WGS84").geometry_area_perimeter(geom)[0]) / 1e6
+    print(f"Huai (drawn: with the Lianyungang-Rizhao coast, clipped at the Rutai canal) {area:9.0f} km2 vs 270000 "
+          f"({100 * (area / 270000 - 1):+5.1f}%) bounds {[round(v, 2) for v in geom.bounds]}")
+    res["Huai"] = dict(units=sorted(full), coast_geojson=os.path.basename(COAST), area_km2=round(area),
+                       official_km2=270000, bounds=[round(v, 2) for v in geom.bounds])
     os.makedirs(os.path.join(DATA, "catchments"), exist_ok=True)
     json.dump(res, open(os.path.join(DATA, "catchments", "river_basins_lev05.json"), "w"), indent=1)
 

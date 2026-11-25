@@ -17,7 +17,7 @@ import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import LinearSegmentedColormap
-from shapely.geometry import box
+from shapely.geometry import box, shape
 from shapely.ops import linemerge, unary_union
 
 import style_b as S
@@ -93,7 +93,10 @@ def river_basin(name):
     U = units_lev05()
     spec = json.load(open(os.path.join(TGRS, "catchments", "river_basins_lev05.json")))
     g = unary_union([U[k] for k in spec[name]["units"] if k in U]).buffer(0)
-    return g.difference(box(120.4, 30.0, 123.5, 32.25)) if name == "Huai" else g
+    if name != "Huai":
+        return g
+    coast = json.load(open(os.path.join(TGRS, "catchments", spec[name]["coast_geojson"])))["geometry"]  # Lianyungang-Rizhao
+    return unary_union([g, shape(coast)]).buffer(0).difference(box(120.4, 30.0, 123.5, 32.25))
 
 
 def draw_lines(ax, geom, **kw):

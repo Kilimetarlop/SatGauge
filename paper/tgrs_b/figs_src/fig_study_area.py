@@ -48,7 +48,7 @@ LABELS = {"songhua": (126.9, 48.55, "center", None, "Songhua"),
           "minjiang": (101.7, 29.6, "right", None, "Minjiang"),
           "xijiang": (105.3, 23.9, "right", None, "Xijiang"),
           "huaihe": (121.3, 35.6, "left", (118.9, 34.5), "Huaihe"),
-          "huaiup": (121.3, 29.6, "left", (117.6, 31.1), "Upper Huaihe")}
+          "huaiup": (121.3, 32.0, "left", (117.6, 31.1), "Upper Huaihe")}   # above the inset
 BASIN_EDGE = "#262626"
 NODATA = "#D4D4D4"
 HALO = [pe.Stroke(linewidth=1.3, foreground="white"), pe.Normal()]
@@ -77,9 +77,10 @@ def dash_line():
 
 def river_basins():
     """River basins of the grids from HydroBASINS level 5 (prep_river_basins.py), as on the map of paper A; the Huai
-    River basin is clipped at the Rutai canal (32.25 N) east of 120.4 E."""
+    River basin takes the Lianyungang-Rizhao coastal rivers (prep_huai_coast.py) and is clipped at the Rutai canal
+    (32.25 N) east of 120.4 E."""
     import json
-    from shapely.geometry import box
+    from shapely.geometry import box, shape
     p = os.path.join(S.DATA_A, "hydrobasins", "hybas_as_lev05_v1c")
     rd = shpreader.Reader(os.path.join(p, [f for f in os.listdir(p) if f.endswith(".shp")][0]))
     G = {int(r.attributes["HYBAS_ID"]): r.geometry for r in rd.records()}
@@ -87,7 +88,10 @@ def river_basins():
     out = {}
     for name in ("Songhua", "Yellow River", "Hanjiang", "Minjiang", "Xijiang", "Huai"):
         g = unary_union([G[k] for k in spec[name]["units"] if k in G]).buffer(0)
-        out[name] = g.difference(box(120.4, 30.0, 123.5, 32.25)) if name == "Huai" else g
+        if name == "Huai":
+            coast = json.load(open(os.path.join(S.DATA_A, "catchments", spec[name]["coast_geojson"])))["geometry"]
+            g = unary_union([g, shape(coast)]).buffer(0).difference(box(120.4, 30.0, 123.5, 32.25))
+        out[name] = g
     return out
 
 
